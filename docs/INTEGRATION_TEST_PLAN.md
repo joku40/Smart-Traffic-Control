@@ -30,8 +30,9 @@ arduino-cli compile --fqbn esp32:esp32:esp32s3 --libraries libraries tof_node
 arduino-cli compile --fqbn esp32:esp32:esp32s3 --libraries libraries master
 ```
 
-Wenn `arduino-cli` nicht auf dem PATH liegt, denselben Check ueber die Arduino
-IDE ausfuehren und die Sketches einzeln kompilieren.
+Wenn `arduino-cli` nicht auf dem PATH liegt, nutzt
+`scripts/compile_sketches.ps1` automatisch die in der Arduino IDE gebuendelte
+CLI (`resources/app/lib/backend/resources/arduino-cli.exe`), sofern vorhanden.
 
 ## 3. Board-Konfiguration vor Flash
 
@@ -80,5 +81,9 @@ IDE ausfuehren und die Sketches einzeln kompilieren.
 
 ## 7. Aktueller lokaler Stand
 
-Ein echter Compile-Check wurde noch nicht ausgefuehrt, weil `arduino-cli`
-lokal nicht auf dem PATH gefunden wurde.
+- Alle drei Sketches (`cam_node`, `tof_node`, `master`) bauen lokal erfolgreich
+  mit ESP32-Core `3.3.8`.
+- Die lokale Build-Umgebung wurde mit `Adafruit_VL53L0X` inklusive
+  Abhaengigkeiten getestet.
+- Der Master gibt zyklisch Timing-Metriken fuer `rx`, `strategy`, `io` und den
+  Gesamtloop ueber die serielle Schnittstelle aus.

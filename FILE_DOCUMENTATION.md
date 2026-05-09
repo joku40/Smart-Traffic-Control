@@ -25,7 +25,8 @@ versehentlich committed wird.
 ### scripts/compile_sketches.ps1
 PowerShell-Hilfsskript fuer lokale Arduino-CLI Compile-Checks. Kompiliert
 standardmaessig `cam_node`, `tof_node` und `master` mit dem ESP32-S3 FQBN und
-bindet die lokale `libraries/` Struktur ein.
+bindet die lokale `libraries/` Struktur ein. Nutzt bei fehlendem PATH-Eintrag
+optional die in der Arduino IDE gebuendelte `arduino-cli.exe`.
 
 ---
 
@@ -135,7 +136,8 @@ VL53L0X-Sensorwrappern.
 ### tof_node/TofSensorArray.cpp
 Initialisiert I2C, PCA9548A und alle acht VL53L0X-Kanaele. Liest Distanzen,
 setzt `presenceBitmap` anhand des Blueprint-Schwellwerts und pflegt
-`sensorHealth`.
+`sensorHealth`. Enthalten sind periodische Reinitialisierungsversuche fuer Mux
+und ausgefallene Sensor-Kanaele.
 
 ### tof_node/Pca9548aMux.h
 Deklariert den kleinen PCA9548A-Multiplexer-Wrapper fuer Start und Kanalwahl.
@@ -179,6 +181,7 @@ Implementiert den Master-Zyklus:
 - Taster und Fussgaengeranforderungen verarbeiten
 - Kreuzungsphasen fortschalten
 - Shift-Register-Ausgabe aktualisieren
+- Timing-Telemetrie fuer `rx`, `strategy`, `io` und Gesamtloop ausgeben
 
 ### master/DataReceiver.h
 Deklariert den ESP-NOW Empfangspfad mit kleiner Ring-Queue, Paketvalidierung
@@ -208,7 +211,8 @@ aktuellen Betriebsmodus.
 
 ### master/FailsafeManager.cpp
 Implementiert Statusstufen `Unknown`, `Ok`, `Warn`, `Degraded`, `Failed` und
-leitet daraus `Init`, `Normal`, `Degraded` oder `TimerFallback` ab.
+leitet daraus `Init`, `Normal`, `Night`, `Degraded`, `TimerFallback` oder
+`Failsafe` ab. Recovery auf `Ok` erfolgt erst nach mehreren gueltigen Paketen.
 
 ### master/ModeController.h
 Deklariert die Entscheidungslogik fuer adaptive Gruenzeiten und bevorzugte
@@ -216,7 +220,7 @@ Fahrtrichtung pro Kreuzung.
 
 ### master/ModeController.cpp
 Implementiert die erste Strategy-nahe Entscheidungslogik mit Nachfragevergleich,
-Fussgaenger-Erzwingung und Timer-Fallback.
+Fussgaenger-Erzwingung, Nachtmodus-Entscheidung und Timer-Fallback.
 
 ### master/IntersectionController.h
 Deklariert die Phasen-State-Machine pro Kreuzung inklusive Fussgaenger-Service.
@@ -335,4 +339,4 @@ Integrations- und Testplan fuer den aktuellen Implementierungsstand. Enthaelt:
 - Board-Konfiguration vor dem Flashen
 - Bring-up Reihenfolge
 - Safety-Szenarien und Messpunkte
-- lokalen Hinweis, dass `arduino-cli` aktuell nicht auf dem PATH gefunden wurde
+- aktuellen Build-Stand und Timing-Telemetrie-Hinweise
