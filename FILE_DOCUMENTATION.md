@@ -59,6 +59,46 @@ STA-Modus, verwaltet Peers und kapselt `esp_now_send`.
 
 ---
 
+## cam_node/ - Kamera-Node Sketch
+
+### cam_node/cam_node.ino
+Arduino-Sketch Einstiegspunkt fuer einen Kamera-Node. Initialisiert Serial,
+CameraDriver, Inferencer und CamNode und tickt den Node im Loop mit `millis()`.
+
+### cam_node/board_config.h
+Board-spezifische Konfiguration fuer den Kamera-Node. Enthaelt `NODE_ID`,
+`MASTER_MAC` und die ESP32-S3-EYE Kamerapin-Zuordnung.
+
+### cam_node/CamNode.h
+Deklariert die CamNode-Klasse auf Basis von `SmartTraffic::BaseNode`.
+Verbindet Kamera, Inferenz und ESP-NOW Versand.
+
+### cam_node/CamNode.cpp
+Implementiert den Kamera-Node Ablauf:
+- Kameraaufnahme im `CAM_SEND_INTERVAL_MS`
+- Inferenz ueber `Inferencer`
+- Versand von `CamMessage`
+- Versand von `HeartbeatMessage`
+
+### cam_node/CameraDriver.h
+Deklariert den Kamera-Treiber fuer Initialisierung, Frame-Capture,
+Frame-Freigabe und PSRAM-/Init-Status.
+
+### cam_node/CameraDriver.cpp
+Implementiert die ESP32-S3-EYE Kamera-Initialisierung mit RGB565/QVGA,
+PSRAM-Auswahl und einfachem Frame-Lifecycle ueber `esp_camera_fb_get`.
+
+### cam_node/Inferencer.h
+Deklariert den Inferenz-Adapter und das kompakte `InferenceResult`, das in
+`CamMessage` ueberfuehrt wird.
+
+### cam_node/Inferencer.cpp
+Implementiert den Adapter fuer einen spaeteren Edge-Impulse-Export. Erwartet
+optional eine Funktion `runSmartTrafficInference(camera_fb_t*, uint8_t*, uint8_t*)`;
+ohne diese Hook-Funktion meldet der CamNode Inferenz als nicht bereit.
+
+---
+
 ## dataset_creation/ - Datenerfassung und Upload
 
 ### dataset_creation/edge_impulse_uploader.py
