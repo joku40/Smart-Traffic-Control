@@ -21,8 +21,17 @@ public:
     void update(uint32_t nowMs) override;
 
 private:
+    struct TimingStats {
+        uint32_t minUs;
+        uint32_t maxUs;
+        uint64_t totalUs;
+        uint32_t samples;
+    };
+
     void updateIntersections(uint32_t nowMs);
     void updateOutputs(uint32_t nowMs);
+    void recordTimingSample(TimingStats& stats, uint32_t durationUs);
+    void maybePrintTimingReport(uint32_t nowMs);
 
     DataReceiver dataReceiver_;
     SensorEventBus eventBus_;
@@ -33,6 +42,11 @@ private:
     LedController ledController_;
     ButtonReader buttonReader_;
     PedestrianManager pedestrianManager_;
+    TimingStats rxStats_;
+    TimingStats strategyStats_;
+    TimingStats ioStats_;
+    TimingStats loopStats_;
+    uint32_t lastTimingReportMs_;
 };
 
 #endif  // MASTER_MASTERNODE_H
