@@ -89,7 +89,7 @@ struct HeartbeatMessage {
 } __attribute__((packed));
 
 static_assert(sizeof(CamMessage) == 11, "CamMessage must stay 11 bytes");
-static_assert(sizeof(TofMessage) == 25, "TofMessage must stay 25 bytes");
+static_assert(sizeof(TofMessage) == 27, "TofMessage must stay 27 bytes");
 static_assert(sizeof(HeartbeatMessage) == 9, "HeartbeatMessage must stay 9 bytes");
 
 constexpr bool isCamNode(uint8_t nodeId) {
