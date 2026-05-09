@@ -99,6 +99,51 @@ ohne diese Hook-Funktion meldet der CamNode Inferenz als nicht bereit.
 
 ---
 
+## tof_node/ - TOF-Sensor-Node Sketch
+
+### tof_node/tof_node.ino
+Arduino-Sketch Einstiegspunkt fuer den TOF-Node. Initialisiert Serial,
+TofSensorArray und TofNode und tickt den Node im Loop mit `millis()`.
+
+### tof_node/board_config.h
+Board-spezifische TOF-Konfiguration. Enthaelt `NODE_ID`, `MASTER_MAC`,
+I2C-Pins und PCA9548A-Adresse.
+
+### tof_node/TofNode.h
+Deklariert die TofNode-Klasse auf Basis von `SmartTraffic::BaseNode`.
+Verbindet Sensorarray, Heartbeat und ESP-NOW Versand.
+
+### tof_node/TofNode.cpp
+Implementiert den TOF-Node Ablauf:
+- Sensorarray im `TOF_SEND_INTERVAL_MS` auslesen
+- `TofMessage` mit Presence-Bitmap, Distanzen und Sensor-Health senden
+- `HeartbeatMessage` senden
+
+### tof_node/TofSensorArray.h
+Deklariert das Sensorarray mit `TofReading`, PCA9548A-Multiplexer und acht
+VL53L0X-Sensorwrappern.
+
+### tof_node/TofSensorArray.cpp
+Initialisiert I2C, PCA9548A und alle acht VL53L0X-Kanaele. Liest Distanzen,
+setzt `presenceBitmap` anhand des Blueprint-Schwellwerts und pflegt
+`sensorHealth`.
+
+### tof_node/Pca9548aMux.h
+Deklariert den kleinen PCA9548A-Multiplexer-Wrapper fuer Start und Kanalwahl.
+
+### tof_node/Pca9548aMux.cpp
+Implementiert die I2C-Kommandos fuer PCA9548A-Erkennung und Kanalaktivierung.
+
+### tof_node/Vl53l0xSensor.h
+Deklariert den Wrapper um die Adafruit-VL53L0X-Library fuer Initialisierung,
+Distanzmessung und Health-Status.
+
+### tof_node/Vl53l0xSensor.cpp
+Implementiert VL53L0X-Start und Distanzmessung. Ungueltige Messwerte werden als
+`TOF_NO_READING_MM` in das gemeinsame Protokoll ueberfuehrt.
+
+---
+
 ## dataset_creation/ - Datenerfassung und Upload
 
 ### dataset_creation/edge_impulse_uploader.py
