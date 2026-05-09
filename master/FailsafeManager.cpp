@@ -3,6 +3,7 @@
 FailsafeManager::FailsafeManager()
     : lastRxByTrackedNode_{},
       statusByTrackedNode_{},
+      consecutiveValidPackets_{},
       operatingMode_(SmartTraffic::OperatingMode::Init) {
 }
 
@@ -12,20 +13,35 @@ void FailsafeManager::recordNodePacket(uint8_t nodeId, uint32_t rxMillis) {
         return;
     }
     lastRxByTrackedNode_[index] = rxMillis;
-    statusByTrackedNode_[index] = SmartTraffic::NodeStatus::Ok;
+    if (consecutiveValidPackets_[index] < REQUIRED_RECOVERY_PACKETS) {
+        consecutiveValidPackets_[index]++;
+    }
+    statusByTrackedNode_[index] = consecutiveValidPackets_[index] >= REQUIRED_RECOVERY_PACKETS
+        ? SmartTraffic::NodeStatus::Ok
+        : SmartTraffic::NodeStatus::Warn;
 }
 
 void FailsafeManager::update(uint32_t nowMs) {
     for (uint8_t index = 0; index < TRACKED_NODE_COUNT; index++) {
         statusByTrackedNode_[index] = calculateStatus(lastRxByTrackedNode_[index], nowMs);
+        if (statusByTrackedNode_[index] == SmartTraffic::NodeStatus::Degraded
+            || statusByTrackedNode_[index] == SmartTraffic::NodeStatus::Failed
+            || statusByTrackedNode_[index] == SmartTraffic::NodeStatus::Unknown) {
+            consecutiveValidPackets_[index] = 0;
+        }
     }
-    SmartTraffic::NodeStatus tofStatus = statusByTrackedNode_[8];
-    uint8_t degradedCameras = countDegradedCameraNodes();
-    if (tofStatus == SmartTraffic::NodeStatus::Unknown) {
+    if (!hasSeenAllNodes()) {
         operatingMode_ = SmartTraffic::OperatingMode::Init;
         return;
     }
-    if (tofStatus == SmartTraffic::NodeStatus::Failed) {
+    SmartTraffic::NodeStatus tofStatus = statusByTrackedNode_[8];
+    uint8_t degradedCameras = countDegradedCameraNodes();
+    uint8_t failedCameras = countFailedCameraNodes();
+    if (tofStatus == SmartTraffic::NodeStatus::Failed && failedCameras >= 6) {
+        operatingMode_ = SmartTraffic::OperatingMode::Failsafe;
+        return;
+    }
+    if (tofStatus == SmartTraffic::NodeStatus::Failed || tofStatus == SmartTraffic::NodeStatus::Degraded) {
         operatingMode_ = SmartTraffic::OperatingMode::TimerFallback;
         return;
     }
@@ -83,4 +99,23 @@ uint8_t FailsafeManager::countDegradedCameraNodes() const {
         }
     }
     return count;
+}
+
+uint8_t FailsafeManager::countFailedCameraNodes() const {
+    uint8_t count = 0;
+    for (uint8_t index = 0; index < SmartTraffic::VEHICLE_APPROACH_COUNT; index++) {
+        if (statusByTrackedNode_[index] == SmartTraffic::NodeStatus::Failed) {
+            count++;
+        }
+    }
+    return count;
+}
+
+bool FailsafeManager::hasSeenAllNodes() const {
+    for (uint8_t index = 0; index < TRACKED_NODE_COUNT; index++) {
+        if (lastRxByTrackedNode_[index] == 0) {
+            return false;
+        }
+    }
+    return true;
 }

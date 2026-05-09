@@ -7,6 +7,10 @@ PhaseDecision ModeController::evaluate(uint8_t intersectionIndex,
                                        const PedestrianManager& pedestrianManager,
                                        uint32_t nowMs) const {
     SmartTraffic::OperatingMode operatingMode = failsafeManager.getOperatingMode();
+    if (operatingMode == SmartTraffic::OperatingMode::Normal
+        && !trafficModel.hasRecentTrafficActivity(nowMs, NIGHT_ACTIVITY_TIMEOUT_MS)) {
+        operatingMode = SmartTraffic::OperatingMode::Night;
+    }
     DirectionAxis waitingAxis = currentAxis == DirectionAxis::NorthSouth
         ? DirectionAxis::EastWest
         : DirectionAxis::NorthSouth;
@@ -18,6 +22,10 @@ PhaseDecision ModeController::evaluate(uint8_t intersectionIndex,
     decision.forceFailsafe = operatingMode == SmartTraffic::OperatingMode::Failsafe;
     decision.preferredAxis = waitingDemand > currentDemand || isPedestrianForced ? waitingAxis : currentAxis;
     decision.greenTimeMs = calculateGreenTime(currentDemand, waitingDemand, isPedestrianForced);
+    if (operatingMode == SmartTraffic::OperatingMode::Night) {
+        decision.preferredAxis = waitingAxis;
+        decision.greenTimeMs = SmartTraffic::MIN_GREEN_TIME_MS;
+    }
     if (operatingMode == SmartTraffic::OperatingMode::TimerFallback || operatingMode == SmartTraffic::OperatingMode::Init) {
         decision.preferredAxis = waitingAxis;
         decision.greenTimeMs = SmartTraffic::DEFAULT_GREEN_TIME_MS;

@@ -12,6 +12,8 @@ public:
     void applyCameraData(const SmartTraffic::CamMessage& message, uint32_t rxMillis);
     void applyTofData(const SmartTraffic::TofMessage& message, uint32_t rxMillis);
     uint8_t getDemand(uint8_t intersectionIndex, DirectionAxis axis, uint32_t nowMs) const;
+    uint16_t getTotalDemand(uint32_t nowMs) const;
+    bool hasRecentTrafficActivity(uint32_t nowMs, uint32_t activityWindowMs) const;
     bool hasVehiclePresence(uint8_t approachIndex, uint32_t nowMs) const;
 
 private:

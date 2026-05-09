@@ -16,6 +16,8 @@ public:
                            uint32_t nowMs) const;
 
 private:
+    static constexpr uint32_t NIGHT_ACTIVITY_TIMEOUT_MS = 60000;
+
     uint32_t calculateGreenTime(uint8_t currentDemand, uint8_t waitingDemand, bool isPedestrianForced) const;
 };
 

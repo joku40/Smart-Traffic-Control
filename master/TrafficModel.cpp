@@ -32,6 +32,30 @@ uint8_t TrafficModel::getDemand(uint8_t intersectionIndex, DirectionAxis axis, u
         + getApproachDemand(static_cast<uint8_t>(baseIndex + secondOffset), nowMs));
 }
 
+uint16_t TrafficModel::getTotalDemand(uint32_t nowMs) const {
+    uint16_t totalDemand = 0;
+    for (uint8_t approachIndex = 0; approachIndex < SmartTraffic::VEHICLE_APPROACH_COUNT; approachIndex++) {
+        totalDemand = static_cast<uint16_t>(totalDemand + getApproachDemand(approachIndex, nowMs));
+    }
+    return totalDemand;
+}
+
+bool TrafficModel::hasRecentTrafficActivity(uint32_t nowMs, uint32_t activityWindowMs) const {
+    for (uint8_t approachIndex = 0; approachIndex < SmartTraffic::VEHICLE_APPROACH_COUNT; approachIndex++) {
+        const ApproachState& approach = approaches_[approachIndex];
+        bool hasCameraActivity = approach.cameraCount > 0
+            && approach.lastCameraRxMs != 0
+            && nowMs - approach.lastCameraRxMs <= activityWindowMs;
+        bool hasTofActivity = approach.tofPresent
+            && approach.lastTofRxMs != 0
+            && nowMs - approach.lastTofRxMs <= activityWindowMs;
+        if (hasCameraActivity || hasTofActivity) {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool TrafficModel::hasVehiclePresence(uint8_t approachIndex, uint32_t nowMs) const {
     if (approachIndex >= SmartTraffic::VEHICLE_APPROACH_COUNT) {
         return false;
