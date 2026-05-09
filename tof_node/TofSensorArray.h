@@ -20,15 +20,23 @@ public:
     explicit TofSensorArray(uint8_t muxAddress);
 
     bool begin();
-    TofReading readAll();
+    TofReading readAll(uint32_t nowMs);
+    bool isReady() const;
 
 private:
+    static constexpr uint32_t MUX_REINIT_INTERVAL_MS = 2000;
+    static constexpr uint32_t SENSOR_REINIT_INTERVAL_MS = 1000;
+
     void clearReading(TofReading& reading) const;
+    bool tryReinitializeMux(uint32_t nowMs);
+    void tryReinitializeFailedSensors(uint32_t nowMs);
 
     Pca9548aMux mux_;
     Vl53l0xSensor sensors_[SmartTraffic::TOF_SENSOR_COUNT];
     uint8_t sensorHealth_;
     bool isMuxReady_;
+    uint32_t lastMuxReinitMs_;
+    uint32_t lastSensorReinitMs_;
 };
 
 #endif  // TOF_NODE_TOFSENSORARRAY_H

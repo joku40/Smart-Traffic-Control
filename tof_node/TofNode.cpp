@@ -44,7 +44,8 @@ bool TofNode::begin() {
 void TofNode::update(uint32_t nowMs) {
     if (nowMs - lastSensorReadMs_ >= SmartTraffic::TOF_SEND_INTERVAL_MS) {
         lastSensorReadMs_ = nowMs;
-        TofReading reading = sensorArray_.readAll();
+        TofReading reading = sensorArray_.readAll(nowMs);
+        isSensorArrayReady_ = sensorArray_.isReady();
         sendTofData(reading, nowMs);
     }
     if (nowMs - lastHeartbeatMs_ >= SmartTraffic::HEARTBEAT_INTERVAL_MS) {
