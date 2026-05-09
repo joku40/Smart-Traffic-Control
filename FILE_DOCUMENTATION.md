@@ -144,6 +144,102 @@ Implementiert VL53L0X-Start und Distanzmessung. Ungueltige Messwerte werden als
 
 ---
 
+## master/ - Master-Controller Sketch
+
+### master/master.ino
+Arduino-Sketch Einstiegspunkt fuer den Master. Initialisiert `MasterNode` und
+tickt die zentrale Steuerung mit dem Blueprint-Zielzyklus.
+
+### master/board_config.h
+Board-Konfiguration fuer den Master. Bindet `NODE_ID`, Shift-Register-Pins und
+Fussgaenger-Taster-Pins aus der Shared Config an den Sketch.
+
+### master/TrafficTypes.h
+Gemeinsame Master-Typen fuer Achsen, Phasenentscheidungen,
+Kreuzungsausgaben und Fussgaengergruppen-Zuordnung.
+
+### master/MasterNode.h
+Deklariert den zentralen MasterNode auf Basis von `SmartTraffic::BaseNode`.
+Verbindet Empfang, EventBus, Verkehrsmodell, ModeController, State Machines,
+Taster, Fussgaengerverwaltung und LED-Ausgabe.
+
+### master/MasterNode.cpp
+Implementiert den Master-Zyklus:
+- ESP-NOW Queue verarbeiten
+- Failsafe-/Timeout-Status aktualisieren
+- Taster und Fussgaengeranforderungen verarbeiten
+- Kreuzungsphasen fortschalten
+- Shift-Register-Ausgabe aktualisieren
+
+### master/DataReceiver.h
+Deklariert den ESP-NOW Empfangspfad mit kleiner Ring-Queue, Paketvalidierung
+und Sequenznummern-Pruefung.
+
+### master/DataReceiver.cpp
+Implementiert den ESP-NOW Receive-Callback, Queue-Verarbeitung und Dispatch von
+`CamMessage`, `TofMessage` und `HeartbeatMessage` an den SensorEventBus.
+
+### master/SensorEventBus.h
+Deklariert den einfachen Observer-Verteiler fuer Sensor- und Heartbeat-Events.
+
+### master/SensorEventBus.cpp
+Leitet gueltige Empfangsereignisse an `TrafficModel` und `FailsafeManager`
+weiter.
+
+### master/TrafficModel.h
+Deklariert das Verkehrsmodell mit Kamera- und TOF-Zustand pro Haltelinie.
+
+### master/TrafficModel.cpp
+Implementiert Cam-TOF-Fusion nach Blueprint-Prinzip: Kamera zaehlt Fahrzeuge
+bei ausreichender Konfidenz, TOF liefert konservative Praesenz als Fallback.
+
+### master/FailsafeManager.h
+Deklariert Timeout-Tracking fuer acht Kamera-Nodes und den TOF-Node sowie den
+aktuellen Betriebsmodus.
+
+### master/FailsafeManager.cpp
+Implementiert Statusstufen `Unknown`, `Ok`, `Warn`, `Degraded`, `Failed` und
+leitet daraus `Init`, `Normal`, `Degraded` oder `TimerFallback` ab.
+
+### master/ModeController.h
+Deklariert die Entscheidungslogik fuer adaptive Gruenzeiten und bevorzugte
+Fahrtrichtung pro Kreuzung.
+
+### master/ModeController.cpp
+Implementiert die erste Strategy-nahe Entscheidungslogik mit Nachfragevergleich,
+Fussgaenger-Erzwingung und Timer-Fallback.
+
+### master/IntersectionController.h
+Deklariert die Phasen-State-Machine pro Kreuzung inklusive Fussgaenger-Service.
+
+### master/IntersectionController.cpp
+Implementiert `GREEN_NS`, `YELLOW_NS`, `ALL_RED`, `PED_PRESTART`, `GREEN_EW`
+und `YELLOW_EW` mit Mindestzeiten, Raeumzeit und Fussgaenger-Mindestgruen.
+
+### master/LedController.h
+Deklariert die Shift-Register-Ansteuerung fuer Fahrzeug- und
+Fussgaenger-Ampeln.
+
+### master/LedController.cpp
+Setzt Kreuzungsphasen auf die 24 Shift-Register-Bits aus dem GPIO-Plan um und
+schreibt nur bei geaendertem Bitmuster.
+
+### master/ButtonReader.h
+Deklariert entprelltes Lesen der vier Fussgaenger-Tastergruppen.
+
+### master/ButtonReader.cpp
+Implementiert INPUT_PULLUP-Tasterlogik mit `DEBOUNCE_TIME_MS` und
+Press-Events pro Gruppe.
+
+### master/PedestrianManager.h
+Deklariert Speicherung und Auswertung von Fussgaengeranforderungen.
+
+### master/PedestrianManager.cpp
+Implementiert Anforderungsaufnahme, Max-Wartezeit-Erkennung und Loeschen
+bedienter Fussgaengergruppen.
+
+---
+
 ## dataset_creation/ - Datenerfassung und Upload
 
 ### dataset_creation/edge_impulse_uploader.py
