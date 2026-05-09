@@ -30,6 +30,17 @@ optional die in der Arduino IDE gebuendelte `arduino-cli.exe`.
 
 ---
 
+## tests/ - Unit-Test Sketches
+
+### tests/master_logic_tests/master_logic_tests.ino
+Arduino-basierter Unit-Test Sketch mit `AUnit` fuer zentrale Master-Logik.
+Enthaelt erste Tests fuer:
+- Modus-Transitionen im `FailsafeManager`
+- Nachtmodus-Entscheidung im `ModeController`
+- Cam/TOF-Fallback-Verhalten im `TrafficModel`
+
+---
+
 ## libraries/SmartTrafficShared/ - Gemeinsame Arduino Library
 
 ### libraries/SmartTrafficShared/library.properties
