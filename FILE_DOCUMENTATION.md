@@ -318,3 +318,12 @@ Kompakte Qualitaets-Checkliste fuer Doku-Konsistenz vor Coding/Merge. Enthaelt:
 - Duplication- und Widerspruchs-Checks
 - Safety- und Timing-Konsistenzkriterien
 - kurzen 4-Schritte-Prozess zur Freigabe der Dokumentation
+
+### docs/INTEGRATION_TEST_PLAN.md
+Integrations- und Testplan fuer den aktuellen Implementierungsstand. Enthaelt:
+- Toolchain-Voraussetzungen fuer Arduino IDE/CLI
+- empfohlene Compile-Kommandos fuer `cam_node`, `tof_node` und `master`
+- Board-Konfiguration vor dem Flashen
+- Bring-up Reihenfolge
+- Safety-Szenarien und Messpunkte
+- lokalen Hinweis, dass `arduino-cli` aktuell nicht auf dem PATH gefunden wurde
