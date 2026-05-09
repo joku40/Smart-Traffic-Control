@@ -20,6 +20,15 @@ versehentlich committed wird.
 
 ---
 
+## scripts/ - Lokale Hilfsskripte
+
+### scripts/compile_sketches.ps1
+PowerShell-Hilfsskript fuer lokale Arduino-CLI Compile-Checks. Kompiliert
+standardmaessig `cam_node`, `tof_node` und `master` mit dem ESP32-S3 FQBN und
+bindet die lokale `libraries/` Struktur ein.
+
+---
+
 ## libraries/SmartTrafficShared/ - Gemeinsame Arduino Library
 
 ### libraries/SmartTrafficShared/library.properties

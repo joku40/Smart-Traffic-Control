@@ -19,6 +19,12 @@ testen.
 Empfohlene Arduino-CLI Befehle aus dem Repository-Root:
 
 ```powershell
+powershell -ExecutionPolicy Bypass -File "scripts/compile_sketches.ps1"
+```
+
+Oder einzeln:
+
+```powershell
 arduino-cli compile --fqbn esp32:esp32:esp32s3 --libraries libraries cam_node
 arduino-cli compile --fqbn esp32:esp32:esp32s3 --libraries libraries tof_node
 arduino-cli compile --fqbn esp32:esp32:esp32s3 --libraries libraries master
