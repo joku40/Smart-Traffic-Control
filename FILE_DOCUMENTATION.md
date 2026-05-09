@@ -1,0 +1,139 @@
+# Datei-Dokumentation - Smart Traffic Control
+
+Dieses Dokument beschreibt alle Dateien im Projekt und deren Zweck.
+
+---
+
+## Root-Verzeichnis
+
+### FILE_DOCUMENTATION.md
+Diese Datei. Zentraler Index aller Projektdateien.
+
+### .env
+Enthaelt sensible Umgebungsvariablen fuer lokale Skripte (aktuell `EI_API_KEY`).
+Wird vom Upload-Skript automatisch geladen, wenn kein `--api-key` angegeben wird.
+
+### .gitignore
+Git-Ignore-Regeln fuer lokale Secrets, Python-Cache-Dateien und editor- oder
+betriebssystemspezifische Metadaten. Verhindert insbesondere, dass `.env`
+versehentlich committed wird.
+
+---
+
+## libraries/SmartTrafficShared/ - Gemeinsame Arduino Library
+
+### libraries/SmartTrafficShared/library.properties
+Arduino-Library-Metadaten, damit die Arduino IDE die Shared Library als
+ESP32-kompatible Library erkennt.
+
+### libraries/SmartTrafficShared/SmartTrafficShared.h
+Umbrella-Header fuer Sketches. Bindet die gemeinsamen Protokoll-, Config-,
+BaseNode- und ESP-NOW-Helferdateien ein.
+
+### libraries/SmartTrafficShared/Protocol.h
+Gemeinsame ESP-NOW Protokolldefinition. Enthaelt:
+- `MsgType`, `OperatingMode`, `Phase` und `NodeStatus`
+- verbindliche Node-IDs und Ableitungshelfer fuer Kreuzung/Richtung
+- gepackte `CamMessage`, `TofMessage` und `HeartbeatMessage` Structs
+- Groessen- und Protokollversions-Validierungshelfer
+
+### libraries/SmartTrafficShared/Config.h
+Gemeinsame Konstanten fuer Timing, Sensorik, Hardware-Pins und feste
+Systemgroessen aus dem technischen Blueprint.
+
+### libraries/SmartTrafficShared/BaseNode.h
+Abstrakte Basisklasse fuer CamNode, TofNode und MasterNode. Verwaltet Node-ID,
+Sequenznummern und Heartbeat-Erzeugung.
+
+### libraries/SmartTrafficShared/BaseNode.cpp
+Implementierung der BaseNode-Grundfunktionen inklusive Node-ID-Validierung,
+Heartbeat-Aufbau und zyklischer Sequenznummern.
+
+### libraries/SmartTrafficShared/EspNowHelper.h
+Statische ESP-NOW Hilfsklasse fuer Initialisierung, Peer-Verwaltung,
+Senden und Callback-Registrierung.
+
+### libraries/SmartTrafficShared/EspNowHelper.cpp
+Arduino-ESP32 Implementierung der ESP-NOW Hilfsfunktionen. Setzt WiFi in den
+STA-Modus, verwaltet Peers und kapselt `esp_now_send`.
+
+---
+
+## dataset_creation/ - Datenerfassung und Upload
+
+### dataset_creation/edge_impulse_uploader.py
+Python-CLI fuer Edge-Impulse-Uploads mit zwei Modi:
+- `files`: Upload lokaler Bilder oder Verzeichnisse
+- `camera`: Direkter Stream vom ESP32 CameraWebServer Endpoint `/capture`
+  ohne Zwischenspeicherung auf der Festplatte
+- `listen-button`: Hintergrund-Listener, pollt `/capture_event` und uploaded
+  automatisch bei neuem Capture-Button-Event in der ESP-Webapp
+- Unterstuetzt Label, Metadata JSON, Duplicate-Schutz und Dry-Run
+
+### dataset_creation/README.md
+Kompakte Quick-Start Anleitung fuer den operativen Datensatz-Workflow:
+- Endpunkt-Checks (`/capture`, `/capture_event`)
+- Direkt-Upload (`camera` Modus)
+- Listener-Betrieb fuer Webapp-Still-Button (`listen-button`)
+- Upload lokaler Bilder (`files`)
+- empfohlene Retry/Timeout-Parameter
+- Troubleshooting der haeufigsten Fehler
+
+### dataset_creation/main.ino/
+Zwischengespeicherte ESP32 CameraWebServer-Quellen (inkl. `app_httpd.cpp`).
+Wurde erweitert um den Event-Endpoint `/capture_event` fuer Listener-basierte Uploads.
+
+---
+
+## docs/ - Alle Planungs- und Architektur-Dokumente
+
+### docs/GPIO_PLAN.md
+Hardware-Verdrahtungsplan. Enthaelt:
+- Parallelschaltungs-Prinzip (20 Ausgaenge statt 56)
+- 74HC595 Shift-Register Bit-Zuordnung
+- Taster GPIO-Zuordnung (4 Pins mit Pull-up)
+- TOF-Slave Verdrahtung (PCA9548A bevorzugt, XSHUT alternativ)
+- Schaltschema und Strom-Berechnung
+- Vollstaendige Stueckliste
+
+### docs/UML_CLASS_DIAGRAMS.md
+Aktualisierte UML-Zielstruktur auf Basis des Blueprints. Enthaelt:
+- Shared Protocol (Cam/TOF/Heartbeat Nachrichten)
+- BaseNode-Template fuer CamNode, TofNode und MasterNode
+- Strategy-, State- und Observer-Pattern im Master
+- TOF-Subsystem mit PCA9548A-Multiplexer
+- I/O und Fussgaengerlogik (LedController, ButtonReader, PedestrianManager)
+- zentrale Enums (OperatingMode, Phase, NodeId)
+
+### docs/DATASET_CREATION_IMPLEMENTATION.md
+Technische Implementierungsdoku fuer den Datenerfassungs- und Upload-Workflow.
+Enthaelt:
+- konkrete Code-Aenderungen in Python und ESP-Firmware
+- Listener-Architektur (`/capture_event` + Loop-Schutz)
+- CLI-Befehle fuer `files`, `camera`, `listen-button`
+- Retry/Timeout/Backoff-Strategie
+- Troubleshooting und Betriebsparameter
+
+### docs/BLUEPRINT_TECHNICAL.md
+Verbindliche technische Spezifikation fuer die Implementierung. Enthaelt:
+- Abweichungen gegenueber frueheren Plaenen (Arduino IDE statt PlatformIO, PCA9548A)
+- Node-ID Schema (0x01-0x08 Cam, 0x10 TOF, 0xF0 Master)
+- ESP-NOW Nachrichtenformate (CamMessage, TofMessage, Heartbeat) inkl. `protocolVersion`, `sequenceNumber`, `statusFlags`
+- Timeout-/Schwellwerte-Tabelle (Kommunikation, Ampelphasen, Sensorik)
+- Timeout-Logik auf Master-Empfangszeit (`lastRxMs`) statt Senderzeit
+- Master State Machine (Modus-Transitionen und Intersection-Phasen)
+- Safety-Policy (5 Regeln, Cam-TOF-Validierungsmatrix)
+- Arduino IDE Projektstruktur (.ino Sketches + Shared Library)
+- Adaptive Steuerungslogik (Gruenzeitberechnung, Gruene Welle)
+- Verbindliche Timing-Optimierungsstrategie (direkter Registerzugriff, Hot-Path-Optimierung)
+- Dual-Core-Zielbild Master/TOF (Core-Trennung Funk vs. Logik/Sensorik); Cam abhaengig von Edge-Impulse-Export
+- Restrisiken und Gegenmassnahmen fuer Funklast, Dual-Core, Build-Setup und Timing-Wartbarkeit
+- Datenfluss pro Master-Zyklus (10 Schritte, Zielzeit <10ms)
+- Implementierungsreihenfolge (5 Phasen)
+
+### docs/DOC_GATE_CHECK.md
+Kompakte Qualitaets-Checkliste fuer Doku-Konsistenz vor Coding/Merge. Enthaelt:
+- Source-of-Truth-Regeln (Blueprint/UML/GPIO)
+- Duplication- und Widerspruchs-Checks
+- Safety- und Timing-Konsistenzkriterien
+- kurzen 4-Schritte-Prozess zur Freigabe der Dokumentation
