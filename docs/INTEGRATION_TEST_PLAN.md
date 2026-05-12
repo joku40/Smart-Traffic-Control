@@ -1,5 +1,8 @@
 # Integration & Test Plan - Smart Traffic Control
 
+Fuer einen **labororientierten Ablauf mit Rollen Coding Agent vs. Monteur**
+siehe `docs/HARDWARE_LAB_TEST_PLAN.md`.
+
 Ziel: Den aktuellen Stand der drei Arduino-Sketches reproduzierbar bauen,
 auf Hardware bringen und gegen die Safety-Anforderungen aus dem Blueprint
 testen.

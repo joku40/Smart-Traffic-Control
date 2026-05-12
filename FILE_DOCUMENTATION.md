@@ -351,3 +351,11 @@ Integrations- und Testplan fuer den aktuellen Implementierungsstand. Enthaelt:
 - Bring-up Reihenfolge
 - Safety-Szenarien und Messpunkte
 - aktuellen Build-Stand und Timing-Telemetrie-Hinweise
+
+### docs/HARDWARE_LAB_TEST_PLAN.md
+Labor-orientierter Schritt-fuer-Schritt-Testplan fuer die Hardware-Bank.
+Enthaelt:
+- Phasen 0–5 (Vorbereitung, Master allein, Dummy-Cam ueber ESP-NOW, TOF,
+  Mehr-Sender-Last, echte Cam nach Edge Impulse)
+- klare Rollenaufteilung **Coding Agent** vs **Monteur/Flasher**
+- Pass/Fail-Kriterien und Verweis auf `INTEGRATION_TEST_PLAN.md` fuer Compile
