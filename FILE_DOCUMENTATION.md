@@ -24,9 +24,10 @@ versehentlich committed wird.
 
 ### scripts/compile_sketches.ps1
 PowerShell-Hilfsskript fuer lokale Arduino-CLI Compile-Checks. Kompiliert
-standardmaessig `cam_node`, `tof_node` und `master` mit dem ESP32-S3 FQBN und
-bindet die lokale `libraries/` Struktur ein. Nutzt bei fehlendem PATH-Eintrag
-optional die in der Arduino IDE gebuendelte `arduino-cli.exe`.
+standardmaessig `cam_node`, `tof_node`, `master` und `tests/esp_now_dummy_cam`
+mit dem ESP32-S3 FQBN und bindet die lokale `libraries/` Struktur ein. Nutzt bei
+fehlendem PATH-Eintrag optional die in der Arduino IDE gebuendelte
+`arduino-cli.exe`.
 
 ---
 
@@ -38,6 +39,15 @@ Enthaelt erste Tests fuer:
 - Modus-Transitionen im `FailsafeManager`
 - Nachtmodus-Entscheidung im `ModeController`
 - Cam/TOF-Fallback-Verhalten im `TrafficModel`
+
+### tests/esp_now_dummy_cam/board_config.h
+Board-Konfiguration fuer den Dummy-CAM-Sender: `NODE_ID` (0x01-0x08) und
+`MASTER_MAC` (Unicast oder Broadcast 0xFF fuer ersten Bring-up).
+
+### tests/esp_now_dummy_cam/esp_now_dummy_cam.ino
+Minimaler ESP32-Sketch ohne Kamera: sendet gueltige `CamMessage` und
+`HeartbeatMessage` per ESP-NOW an den Master fuer Hardware-Tests ohne
+Edge Impulse.
 
 ---
 
@@ -170,11 +180,15 @@ Implementiert VL53L0X-Start und Distanzmessung. Ungueltige Messwerte werden als
 
 ### master/master.ino
 Arduino-Sketch Einstiegspunkt fuer den Master. Initialisiert `MasterNode` und
-tickt die zentrale Steuerung mit dem Blueprint-Zielzyklus.
+tickt die zentrale Steuerung mit dem Blueprint-Zielzyklus. Gibt nach `begin()`
+die STA-MAC und den WiFi-Kanal auf der Seriellinie aus (`[bring-up]`), damit
+Sender-Boards `MASTER_MAC` setzen koennen.
 
 ### master/board_config.h
 Board-Konfiguration fuer den Master. Bindet `NODE_ID`, Shift-Register-Pins und
-Fussgaenger-Taster-Pins aus der Shared Config an den Sketch.
+Fussgaenger-Taster-Pins aus der Shared Config an den Sketch. Optional
+`SMART_TRAFFIC_HW_TEST_LOG` (Standard 1): throttled Serial-Zeilen fuer empfangene
+Cam-Daten beim Hardware-Bring-up; auf 0 setzen fuer ruhigen Seriallog im Betrieb.
 
 ### master/TrafficTypes.h
 Gemeinsame Master-Typen fuer Achsen, Phasenentscheidungen,
@@ -207,7 +221,8 @@ Deklariert den einfachen Observer-Verteiler fuer Sensor- und Heartbeat-Events.
 
 ### master/SensorEventBus.cpp
 Leitet gueltige Empfangsereignisse an `TrafficModel` und `FailsafeManager`
-weiter.
+weiter. Optional throttled `[hw-test]`-Ausgaben fuer empfangene Cam-Daten,
+gesteuert ueber `SMART_TRAFFIC_HW_TEST_LOG` in `master/board_config.h`.
 
 ### master/TrafficModel.h
 Deklariert das Verkehrsmodell mit Kamera- und TOF-Zustand pro Haltelinie.

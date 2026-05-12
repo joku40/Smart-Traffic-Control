@@ -1,6 +1,6 @@
 param(
     [string]$Fqbn = "esp32:esp32:esp32s3",
-    [string[]]$Sketches = @("cam_node", "tof_node", "master")
+    [string[]]$Sketches = @("cam_node", "tof_node", "master", "tests/esp_now_dummy_cam")
 )
 
 $ErrorActionPreference = "Stop"

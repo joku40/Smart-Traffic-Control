@@ -1,7 +1,8 @@
 # Integration & Test Plan - Smart Traffic Control
 
 Fuer einen **labororientierten Ablauf mit Rollen Coding Agent vs. Monteur**
-siehe `docs/HARDWARE_LAB_TEST_PLAN.md`.
+siehe `docs/HARDWARE_LAB_TEST_PLAN.md` (inkl. **Erster Flash** mit
+`tests/esp_now_dummy_cam` und `[bring-up]` / `[hw-test]` Serienzeilen am Master).
 
 Ziel: Den aktuellen Stand der drei Arduino-Sketches reproduzierbar bauen,
 auf Hardware bringen und gegen die Safety-Anforderungen aus dem Blueprint
@@ -31,6 +32,7 @@ Oder einzeln:
 arduino-cli compile --fqbn esp32:esp32:esp32s3 --libraries libraries cam_node
 arduino-cli compile --fqbn esp32:esp32:esp32s3 --libraries libraries tof_node
 arduino-cli compile --fqbn esp32:esp32:esp32s3 --libraries libraries master
+arduino-cli compile --fqbn esp32:esp32:esp32s3 --libraries libraries tests/esp_now_dummy_cam
 ```
 
 Wenn `arduino-cli` nicht auf dem PATH liegt, nutzt

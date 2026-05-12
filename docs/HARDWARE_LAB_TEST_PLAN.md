@@ -6,6 +6,15 @@ Dafuer reichen zunaechst **Dummy-Telemetrie** ueber ESP-NOW (gültige `CamMessag
 
 Vorbedingungen und Compile-Checks: siehe `docs/INTEGRATION_TEST_PLAN.md`.
 
+## Erster Flash (minimal)
+
+1. `libraries/SmartTrafficShared/` im Arduino-Libraries-Pfad (oder `--libraries libraries` bei CLI).
+2. `powershell -ExecutionPolicy Bypass -File scripts/compile_sketches.ps1` – baut inkl. `tests/esp_now_dummy_cam`.
+3. **Master** flashen (`master/master.ino`), Serial 115200: Zeile `[bring-up] master STA MAC: ...` notieren.
+4. Optional `tests/esp_now_dummy_cam/board_config.h`: `MASTER_MAC` auf die Master-MAC setzen (Broadcast `0xFF*6` funktioniert oft ebenfalls).
+5. Zweites ESP: `tests/esp_now_dummy_cam/esp_now_dummy_cam.ino` flashen.
+6. Am Master muss ca. einmal pro Sekunde `[hw-test] cam node=0x01 ...` erscheinen. Zum Abschalten der Zeilen: in `master/board_config.h` `SMART_TRAFFIC_HW_TEST_LOG` auf `0` setzen.
+
 ---
 
 ## Rollen
@@ -54,9 +63,9 @@ Kein Edge Impulse noetig.
 
 | # | Schritt | A | H |
 |:-:|---------|:-:|:-:|
-| 2.1 | **Option A:** Temporaer `cam_node` so umbauen, dass **kein Inferencer** laeuft, nur Dummy-Werte senden (oder separater Sketch `tests/esp_now_dummy_cam/` – falls der Agent anlegt) | A | |
-| 2.2 | **Option B:** Zweites ESP als reiner Sender: kopiert `Protocol.h`-Structs und `EspNowHelper`, sendet an `MASTER_MAC` | A | |
-| 2.3 | Dummy-Node mit `NODE_ID = 0x01` flashen, Master Serial: **Empfang**, korrekte Laenge, kein „reject“ | | H |
+| 2.1 | Sketch **`tests/esp_now_dummy_cam`** flashen (zweites ESP). `NODE_ID` / `MASTER_MAC` in `tests/esp_now_dummy_cam/board_config.h` | A | H |
+| 2.2 | Optional: weiteres Board mit eigenem `NODE_ID` statt `cam_node` umbauen | A | |
+| 2.3 | Dummy-Node flashen, Master Serial: **Empfang** (`[hw-test] cam ...`) | | H |
 | 2.4 | Sequenz testen: `vehicleCount` 0 / 3 / 0 wechseln – Master / TrafficModel reagiert (Serial oder Ampel) | A | H |
 | 2.5 | **Heartbeat** sichtbar; absichtlich Sender aus → **Timeout** / Moduswechsel laut Blueprint beobachten | | H |
 
@@ -126,5 +135,5 @@ Kein Edge Impulse noetig.
 sind verifiziert, bevor Edge Impulse fertig ist.
 
 Wenn du willst, kann der Coding Agent als naechstes einen kleinen Sketch unter `tests/`
-anlegen (z. B. `esp_now_dummy_sender`), der nur Pakete sendet – sag Bescheid, dann erfolgt
-das im Repo inkl. `FILE_DOCUMENTATION.md`-Eintrag.
+anlegen (z. B. `esp_now_dummy_cam`), der nur Pakete sendet – **liegt vor** unter
+`tests/esp_now_dummy_cam/`.
