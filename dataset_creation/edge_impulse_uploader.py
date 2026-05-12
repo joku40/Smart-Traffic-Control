@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# python "dataset_creation/edge_impulse_uploader.py" listen-button --camera-base-url "http://192.168.2.86" --label car --category auto --test-ratio 0.2 --poll-ms 400 --request-timeout-sec 20 --event-retries 3 --capture-retries 4 --retry-backoff-ms 500
+# python "dataset_creation/edge_impulse_uploader.py" listen-button --camera-base-url "http://<ESP_IP>" --label car --category auto --test-ratio 0.2 --poll-ms 400 --request-timeout-sec 20 --event-retries 3 --capture-retries 4 --retry-backoff-ms 500
 """
 Upload images to Edge Impulse Ingestion API.
 

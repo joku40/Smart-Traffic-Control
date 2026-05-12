@@ -4,7 +4,7 @@ Dieses Dokument beschreibt die konkret umgesetzte Loesung fuer die Datensatzerst
 
 ## 1) Ziel der Implementierung
 
-- Bilder vom ESP32-CAM in Edge Impulse hochladen
+- Bilder vom ESP32 (CameraWebServer, z. B. ESP32-S3-EYE) in Edge Impulse hochladen
 - Zwei Aufnahmewege:
   - direkt aus lokal gespeicherten Bildern
   - live von der Kamera ohne Zwischenspeichern
@@ -93,13 +93,13 @@ Dadurch wird ein Selbst-Trigger-Loop verhindert:
 ## Listener (empfohlen im Betrieb)
 
 ```powershell
-python "dataset_creation/edge_impulse_uploader.py" listen-button --camera-base-url "http://192.168.2.86" --label car --category auto --test-ratio 0.2 --poll-ms 400 --request-timeout-sec 20 --event-retries 3 --capture-retries 4 --retry-backoff-ms 500
+python "dataset_creation/edge_impulse_uploader.py" listen-button --camera-base-url "http://<ESP_IP>" --label car --category auto --test-ratio 0.2 --poll-ms 400 --request-timeout-sec 20 --event-retries 3 --capture-retries 4 --retry-backoff-ms 500
 ```
 
 ## Direkter Kameratest
 
 ```powershell
-python "dataset_creation/edge_impulse_uploader.py" camera --camera-base-url "http://192.168.2.86" --label car --category auto --count 20 --interval-ms 500 --request-timeout-sec 20 --capture-retries 4 --retry-backoff-ms 500
+python "dataset_creation/edge_impulse_uploader.py" camera --camera-base-url "http://<ESP_IP>" --label car --category auto --count 20 --interval-ms 500 --request-timeout-sec 20 --capture-retries 4 --retry-backoff-ms 500
 ```
 
 ## Lokale Dateien
