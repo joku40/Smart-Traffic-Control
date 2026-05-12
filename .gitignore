@@ -2,6 +2,9 @@
 .env.*
 !.env.example
 
+# Local WiFi credentials for dataset_creation CameraWebServer sketch
+dataset_creation/main/wifi_secrets.h
+
 __pycache__/
 *.py[cod]
 

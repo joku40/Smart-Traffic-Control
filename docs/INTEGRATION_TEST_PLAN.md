@@ -86,9 +86,8 @@ CLI (`resources/app/lib/backend/resources/arduino-cli.exe`), sofern vorhanden.
 
 ## 7. Aktueller lokaler Stand
 
-- Alle drei Sketches (`cam_node`, `tof_node`, `master`) bauen lokal erfolgreich
-  mit ESP32-Core `3.3.8`.
-- Die lokale Build-Umgebung wurde mit `Adafruit_VL53L0X` inklusive
-  Abhaengigkeiten getestet.
-- Der Master gibt zyklisch Timing-Metriken fuer `rx`, `strategy`, `io` und den
-  Gesamtloop ueber die serielle Schnittstelle aus.
+- Sketches `cam_node`, `tof_node`, `master` und `tests/esp_now_dummy_cam` kompilieren
+  lokal mit ESP32-Core `3.3.8` (siehe `scripts/compile_sketches.ps1`).
+- Build-Umgebung mit `Adafruit_VL53L0X` inklusive Abhaengigkeiten getestet.
+- Master: zyklische Timing-Metriken (`rx`, `strategy`, `io`, Gesamtloop) auf Serial;
+  Bring-up-Zeilen `[bring-up]` / optional `[hw-test]` siehe `docs/HARDWARE_LAB_TEST_PLAN.md`.

@@ -32,7 +32,7 @@ Jeder Schritt ist mit **A** und/oder **H** markiert.
 
 | # | Schritt | A | H |
 |:-:|---------|:-:|:-:|
-| 0.1 | Repo-Stand: `master`, `tof_node`, `cam_node` bauen (`scripts/compile_sketches.ps1` oder laut `INTEGRATION_TEST_PLAN`) | A | H |
+| 0.1 | Repo-Stand: Sketches bauen (`cam_node`, `tof_node`, `master`, `tests/esp_now_dummy_cam`; `scripts/compile_sketches.ps1` oder laut `INTEGRATION_TEST_PLAN`) | A | H |
 | 0.2 | `libraries/SmartTrafficShared/` im Arduino-Libraries-Pfad verfügbar (Kopie/Symlink) | A | H |
 | 0.3 | **Master-MAC** einmal auslesen (Master flashen, Serial: MAC ausgeben oder aus WiFi-Status) und in **allen** `board_config.h` der Sender eintragen | A | H |
 | 0.4 | Gemeinsamer **WiFi-Kanal** (falls im Code/Config relevant) – alle Boards gleich | A | H |

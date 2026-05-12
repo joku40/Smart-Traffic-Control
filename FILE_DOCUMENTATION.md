@@ -15,8 +15,8 @@ Wird vom Upload-Skript automatisch geladen, wenn kein `--api-key` angegeben wird
 
 ### .gitignore
 Git-Ignore-Regeln fuer lokale Secrets, Python-Cache-Dateien und editor- oder
-betriebssystemspezifische Metadaten. Verhindert insbesondere, dass `.env`
-versehentlich committed wird.
+betriebssystemspezifische Metadaten. Verhindert insbesondere, dass `.env` und
+`dataset_creation/main/wifi_secrets.h` versehentlich committed werden.
 
 ---
 
@@ -292,6 +292,7 @@ Python-CLI fuer Edge-Impulse-Uploads mit zwei Modi:
 
 ### dataset_creation/README.md
 Kompakte Quick-Start Anleitung fuer den operativen Datensatz-Workflow:
+- WiFi: `wifi_secrets.h` aus Vorlage (Hotspot, z. B. iPhone)
 - Endpunkt-Checks (`/capture`, `/capture_event`)
 - Direkt-Upload (`camera` Modus)
 - Listener-Betrieb fuer Webapp-Still-Button (`listen-button`)
@@ -299,11 +300,27 @@ Kompakte Quick-Start Anleitung fuer den operativen Datensatz-Workflow:
 - empfohlene Retry/Timeout-Parameter
 - Troubleshooting der haeufigsten Fehler
 
-### dataset_creation/main.ino/
-Zwischengespeicherte ESP32 CameraWebServer-Quellen (inkl. `app_httpd.cpp`).
-Wurde erweitert um den Event-Endpoint `/capture_event` fuer Listener-basierte Uploads.
+### dataset_creation/main/main.ino
+Einstieg des ESP32 CameraWebServer-Sketches. Laedt nur noch `wifi_secrets.h`
+fuer SSID/Passwort (keine Klartext-Credentials im Repository).
 
----
+### dataset_creation/main/wifi_secrets.h.example
+Vorlage fuer `WIFI_SSID` / `WIFI_PASSWORD`. Nach `wifi_secrets.h` kopieren;
+`wifi_secrets.h` ist gitignored.
+
+### dataset_creation/main/board_config.h
+Kamera-Modell und Board-Pins fuer den Webserver-Sketch.
+
+### dataset_creation/main/camera_pins.h / camera_index.h
+Pin- und Modelldefinitionen fuer die Kamera-Initialisierung.
+
+### dataset_creation/main/app_httpd.cpp
+HTTP-Server inkl. `/capture`, `/capture_event` und Loop-Schutz fuer den
+Listener-Upload.
+
+### dataset_creation/main/partitions.csv
+Partitionsschema fuer den CameraWebServer-Build.
+
 
 ## docs/ - Alle Planungs- und Architektur-Dokumente
 

@@ -8,10 +8,9 @@
 #include "board_config.h"
 
 // ===========================
-// Enter your WiFi credentials
+// WiFi: copy wifi_secrets.h.example -> wifi_secrets.h (gitignored)
 // ===========================
-const char *ssid = "YOUR_WIFI_SSID";
-const char *password = "YOUR_WIFI_PASSWORD";
+#include "wifi_secrets.h"
 
 void startCameraServer();
 void setupLedFlash();
@@ -107,7 +106,7 @@ void setup() {
   setupLedFlash();
 #endif
 
-  WiFi.begin(ssid, password);
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   WiFi.setSleep(false);
 
   Serial.print("WiFi connecting");

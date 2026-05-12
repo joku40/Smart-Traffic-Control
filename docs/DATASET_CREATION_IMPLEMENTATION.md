@@ -14,25 +14,27 @@ Dieses Dokument beschreibt die konkret umgesetzte Loesung fuer die Datensatzerst
 
 ## 2) Geaenderte Dateien
 
-## Python
+### Python
 
 - `dataset_creation/edge_impulse_uploader.py`
   - stark erweitert und in produktionsfaehigen CLI-Workflow ueberfuehrt
 
-## ESP Firmware
+### ESP Firmware
 
+- `dataset_creation/main/main.ino`
+  - WiFi-Zugangsdaten nur ueber `wifi_secrets.h` (lokal, gitignored; Vorlage `wifi_secrets.h.example`). Ueblicher Feldworkflow: Handy-Hotspot (z. B. iPhone *Persoenlicher Hotspot*), Kamera-URL aus Serial-Log (`http://<ESP_IP>`).
 - `dataset_creation/main/app_httpd.cpp`
   - Event-Counter fuer Capture-Events eingebaut
   - neuen Endpoint `/capture_event` registriert
   - Loop-Schutz eingebaut (`source=listener`)
 
-## Konfiguration
+### Konfiguration
 
 - `.env`
   - API-Key zentral als `EI_API_KEY`
   - wird vom Python-Skript automatisch geladen
 
-## Dokumentation
+### Dokumentation
 
 - `FILE_DOCUMENTATION.md`
   - um neue Dateien/Funktionen erweitert

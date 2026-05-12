@@ -39,3 +39,9 @@ ob die Dokumentation konsistent, aktuell und widerspruchsfrei ist.
 2. Kurzer Suchlauf auf alte Begriffe und geloeschte Dateinamen.
 3. UML gegen Blueprint querpruefen (Rollen, Klassen, zentrale Felder).
 4. Erst danach Implementierung starten oder fortsetzen.
+5. **Keine WLAN- oder API-Secrets** in versionierten Quellen: nur Vorlagen (z. B. `wifi_secrets.h.example`, `.env.example`) und gitignored lokale Dateien.
+
+## 6) Referenzplaene (Hardware / Integration)
+
+- Erster Flash und Laborablauf: `docs/HARDWARE_LAB_TEST_PLAN.md`
+- Build, Board-Config, Safety-Szenarien: `docs/INTEGRATION_TEST_PLAN.md`
