@@ -34,8 +34,9 @@ fehlendem PATH-Eintrag optional die in der Arduino IDE gebuendelte
 ## hardware_tests/ - Hardware-Bring-up Sketches
 
 ### hardware_tests/shift_register_daisy_led_test/shift_register_daisy_led_test.ino
-Standalone ESP32-S3 Sketch fuer zwei 74HC595 im Daisy-Chain (16 Takte). Schaltet
-nacheinander und im Lauflicht sechs LEDs an Register A Q1-Q3 und Register B Q1-Q3
+Standalone ESP32-S3 Sketch fuer zwei 74HC595 im Daisy-Chain (16 Takte). Startet mit
+Diagnose (alle Ausgaenge kurz HIGH, dann langsamer Walk Software-Bit 0..15 mit
+Serial 115200), danach Sweep und Lauflicht auf sechs LEDs an Register A/B Q1-Q3
 (Bit-Zuordnung wie `docs/GPIO_PLAN.md` Bytes 0 und 1; Shift-Reihenfolge wie
 `master/LedController.cpp`). Pins: DATA 11, CLOCK 12, LATCH 13.
 
