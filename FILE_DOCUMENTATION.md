@@ -42,7 +42,8 @@ nacheinander und im Lauflicht sechs LEDs an Register A Q1-Q3 und Register B Q1-Q
 ### hardware_tests/shift_register_daisy_led_test/flash.ps1
 PowerShell-Hilfsskript: kompiliert den Sketch mit `arduino-cli` (FQBN
 `esp32:esp32:esp32s3`) und laedt ihn auf den ersten erkannten seriellen Port
-hoch; optional `-Port COMx`.
+hoch; optional `-Port COMx`. Pro Zeile nur einen Befehl ausfuehren (kein
+Zusammenkleben mit `cd` oder Kommentarzeilen, sonst Parserfehler in PowerShell).
 
 ---
 
