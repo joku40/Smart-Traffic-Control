@@ -1,8 +1,9 @@
 /**
  * Daisy-chained 74HC595 (16 outputs) plus nine direct GPIO LEDs (green/yellow/red x3).
  * IC2 Qd (software bit 11) is skipped (damaged output).
+ * Shift and GPIO run in sync: step N turns on shift bit N and GPIO index N together.
  * Shift: DATA=11, SRCLK=12, RCLK=13.
- * GPIO LEDs: 4,5,6 then 42,41,40 then 39,38,37 (each triplet green,yellow,red).
+ * GPIO LEDs: 4,5,6, 42,41,40, 39,38,37 (green,yellow,red per triplet).
  */
 #include <Arduino.h>
 
@@ -44,38 +45,31 @@ void setAllGpioLeds(bool isOn) {
     }
 }
 
-void runSequentialShiftSweep() {
-    for (uint8_t bit = 0; bit < kShiftOutputCount; bit++) {
-        if (shouldSkipShiftBit(bit)) {
+void clearAllOutputs() {
+    writeShiftRegister(0);
+    setAllGpioLeds(false);
+}
+
+void runSynchronizedSequentialSweep() {
+    for (uint8_t step = 0; step < kShiftOutputCount; step++) {
+        if (shouldSkipShiftBit(step)) {
             continue;
         }
-        writeShiftRegister(static_cast<uint16_t>(1U << bit));
+        writeShiftRegister(static_cast<uint16_t>(1U << step));
+        if (step < kGpioLedCount) {
+            digitalWrite(kGpioLedPins[step], HIGH);
+        }
         delay(kStepHoldMs);
+        clearAllOutputs();
     }
-    writeShiftRegister(0);
     delay(100);
 }
 
-void runAllShiftOutputsBlinkOnce() {
+void runSynchronizedAllBlinkOnce() {
     writeShiftRegister(kAllShiftOutputs);
-    delay(kAllBlinkOnMs);
-    writeShiftRegister(0);
-    delay(kAllBlinkOffMs);
-}
-
-void runSequentialGpioSweep() {
-    for (uint8_t index = 0; index < kGpioLedCount; index++) {
-        digitalWrite(kGpioLedPins[index], HIGH);
-        delay(kStepHoldMs);
-        digitalWrite(kGpioLedPins[index], LOW);
-    }
-    delay(100);
-}
-
-void runAllGpioLedsBlinkOnce() {
     setAllGpioLeds(true);
     delay(kAllBlinkOnMs);
-    setAllGpioLeds(false);
+    clearAllOutputs();
     delay(kAllBlinkOffMs);
 }
 
@@ -92,13 +86,11 @@ void setup() {
         pinMode(kGpioLedPins[index], OUTPUT);
         digitalWrite(kGpioLedPins[index], LOW);
     }
-    writeShiftRegister(0);
+    clearAllOutputs();
 }
 
 void loop() {
-    runSequentialShiftSweep();
-    runAllShiftOutputsBlinkOnce();
-    runSequentialGpioSweep();
-    runAllGpioLedsBlinkOnce();
+    runSynchronizedSequentialSweep();
+    runSynchronizedAllBlinkOnce();
     delay(kCyclePauseMs);
 }
