@@ -34,9 +34,10 @@ fehlendem PATH-Eintrag optional die in der Arduino IDE gebuendelte
 ## hardware_tests/ - Hardware-Bring-up Sketches
 
 ### hardware_tests/shift_register_daisy_led_test/shift_register_daisy_led_test.ino
-Standalone ESP32-S3 Sketch fuer zwei 74HC595 im Daisy-Chain. Schaltet sechs LEDs
-(IC1/IC2 je Qa/Qb/Qc) nacheinander ein, danach alle sechs einmal gemeinsam auf.
-Dauerloop. Shift-Reihenfolge wie `master/LedController.cpp`. Pins: DATA 11, SRCLK 12, RCLK 13.
+Standalone ESP32-S3 Sketch fuer zwei 74HC595 im Daisy-Chain. Schaltet alle 16 Ausgaenge
+(IC1 Qa..Qh Bits 0-7, IC2 Qa..Qh Bits 8-15) nacheinander ein, danach 0xFFFF einmal
+gemeinsam auf. Dauerloop. Shift-Reihenfolge wie `master/LedController.cpp`.
+Pins: DATA 11, SRCLK 12, RCLK 13.
 
 ### hardware_tests/shift_register_daisy_led_test/README.md
 Verdrahtungstabelle 74HC595, Erklaerung Software-Bit zu IC1/IC2, typische Ursache

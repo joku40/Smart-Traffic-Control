@@ -39,8 +39,8 @@ SRCLK must also be on both chips (otherwise IC2 never shifts).
 
 ## Behaviour
 
-1. Each of the six LEDs on in sequence (IC1 green/yellow/red, then IC2 green/yellow/red).
-2. All six on briefly, then off (one blink).
+1. Each of the **16** shift-register outputs on in sequence (IC1 Qa..Qh = bits 0..7, IC2 Qa..Qh = bits 8..15).
+2. All **16** on briefly (`0xFFFF`), then off (one blink).
 3. Repeat.
 
 ## Flash
