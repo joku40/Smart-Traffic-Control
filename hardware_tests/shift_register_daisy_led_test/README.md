@@ -37,10 +37,14 @@ Typical cause: **RCLK (pin 12) or OE* / SRCLR* only on the first IC.**
 
 SRCLK must also be on both chips (otherwise IC2 never shifts).
 
+## Behaviour
+
+1. Each of the six LEDs on in sequence (IC1 green/yellow/red, then IC2 green/yellow/red).
+2. All six on briefly, then off (one blink).
+3. Repeat.
+
 ## Flash
 
 ```powershell
 .\flash.ps1
 ```
-
-Serial Monitor **115200**: follow `daisy overflow check` and alternating `loop IC1 only` / `loop IC2 only`.
