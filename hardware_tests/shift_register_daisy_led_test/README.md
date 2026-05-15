@@ -39,9 +39,11 @@ SRCLK must also be on both chips (otherwise IC2 never shifts).
 
 ## Behaviour
 
-1. Each of the **16** shift-register outputs on in sequence (IC1 Qa..Qh = bits 0..7, IC2 Qa..Qh = bits 8..15).
-2. All **16** on briefly (`0xFFFF`), then off (one blink).
-3. Repeat.
+1. Shift-register outputs on in sequence (bits 0..15), **except IC2 Qd (bit 11)** — skipped (damaged pin).
+2. All shift outputs on briefly (`0xF7FF`, bit 11 masked), then off.
+3. Direct GPIO LEDs on in sequence: **4,5,6** then **42,41,40** then **39,38,37** (each group green, yellow, red).
+4. All nine GPIO LEDs blink once together.
+5. Repeat.
 
 ## Flash
 
