@@ -34,11 +34,14 @@ fehlendem PATH-Eintrag optional die in der Arduino IDE gebuendelte
 ## hardware_tests/ - Hardware-Bring-up Sketches
 
 ### hardware_tests/shift_register_daisy_led_test/shift_register_daisy_led_test.ino
-Standalone ESP32-S3 Sketch fuer zwei 74HC595 im Daisy-Chain (16 Takte). Startet mit
-Diagnose (alle Ausgaenge kurz HIGH, dann langsamer Walk Software-Bit 0..15 mit
-Serial 115200), danach Sweep und Lauflicht auf sechs LEDs an Register A/B Q1-Q3
-(Bit-Zuordnung wie `docs/GPIO_PLAN.md` Bytes 0 und 1; Shift-Reihenfolge wie
-`master/LedController.cpp`). Pins: DATA 11, CLOCK 12, LATCH 13.
+Standalone ESP32-S3 Sketch fuer zwei 74HC595 im Daisy-Chain (16 SRCLK-Takte, gemeinsames
+RCLK). Testet Qa/Qb/Qc (gruen/gelb/rot) an beiden ICs: Muster 0x0007 nur IC1,
+0x0700 nur IC2 (Daisy-Ueberlauf QH'->SER), dann Bit-Walk und Dauerloop IC1/IC2.
+Shift-Reihenfolge wie `master/LedController.cpp`. Pins: DATA 11, SRCLK 12, RCLK 13.
+
+### hardware_tests/shift_register_daisy_led_test/README.md
+Verdrahtungstabelle 74HC595, Erklaerung Software-Bit zu IC1/IC2, typische Ursache
+wenn IC2 nur beim Einschalten leuchtet (RCLK/OE/SRCLR nicht parallel).
 
 ### hardware_tests/shift_register_daisy_led_test/flash.ps1
 PowerShell-Hilfsskript: kompiliert den Sketch mit `arduino-cli` (FQBN
