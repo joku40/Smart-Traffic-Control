@@ -15,7 +15,7 @@ namespace {
 constexpr uint8_t kDataPin = SmartTraffic::MASTER_SHIFT_REGISTER_DATA_PIN;
 constexpr uint8_t kClockPin = SmartTraffic::MASTER_SHIFT_REGISTER_CLOCK_PIN;
 constexpr uint8_t kLatchPin = SmartTraffic::MASTER_SHIFT_REGISTER_LATCH_PIN;
-constexpr uint16_t kPresenceMm = 10;
+constexpr uint16_t kPresenceMm = 40;
 
 volatile bool hasPendingTof_ = false;
 SmartTraffic::TofMessage pendingTof_ = {};
@@ -107,7 +107,7 @@ void setup() {
     pinMode(kClockPin, OUTPUT);
     pinMode(kLatchPin, OUTPUT);
     writeShiftRegister(0);
-    Serial.println(F("master_tof_presence_led_test: TOF ch 0..7 -> shift bits 0..7, <=10mm ON"));
+    Serial.printf("master_tof_presence_led_test: TOF ch 0..7 -> shift bits 0..7, <=%umm ON\n", kPresenceMm);
     if (!SmartTraffic::EspNowHelper::begin()) {
         Serial.println(F("ERROR: ESP-NOW init failed"));
         return;
