@@ -42,14 +42,20 @@ A0–A2 am PCA9548A bestimmen die Adresse (alle LOW → 0x70).
 2. **Master** (`master_tof_presence_led_test`) empfängt per ESP-NOW und schaltet **Ampel-LED n**, wenn Distanz Kanal **n** ≤ **10 mm**, sonst aus.
 3. So testest du **Sensor + MUX + Funk + Master** in einem Durchgang.
 
-| TOF-Kanal | Master-LED (Shift-Bit) | Bedeutung im Test |
-|-----------|------------------------|-------------------|
-| 0 | Bit 0 (IC1 Qa) | „Ampel 1“ |
-| 1 | Bit 1 (IC1 Qb) | „Ampel 2“ |
-| … | … | … |
-| 7 | Bit 7 (IC1 Qh) | „Ampel 8“ |
+| TOF-Kanal | Ampel (G, Y, R) | Ausgänge |
+|-----------|-----------------|----------|
+| 0 | Shift | Bits 0, 1, 2 |
+| 1 | Shift | Bits 3, 4, 5 |
+| 2 | Shift | Bits 6, 7, 8 |
+| 3 | Shift | Bits 9, 10, 12 (Bit 11 übersprungen) |
+| 4 | Shift | Bits 13, 14, 15 |
+| 5 | GPIO | 4, 5, 6 |
+| 6 | GPIO | 42, 41, 40 |
+| 7 | GPIO | 39, 38, 37 |
 
-**Hinweis:** Im Produktivcode ist die Schwelle `TOF_PRESENCE_THRESHOLD_MM = 50` mm (`Config.h`). Der LED-Test am Master nutzt bewusst **10 mm** aus den Rohdaten `distances[]`.
+Bei Präsenz (Distanz ≤ **70 mm** im Test-Sketch) leuchten **grün, gelb und rot** dieser Ampel gemeinsam.
+
+**Hinweis:** Produktivcode nutzt `TOF_PRESENCE_THRESHOLD_MM = 50` mm in `Config.h`.
 
 ## Ablauf im Labor
 
