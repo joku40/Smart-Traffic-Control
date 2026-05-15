@@ -33,6 +33,24 @@ fehlendem PATH-Eintrag optional die in der Arduino IDE gebuendelte
 
 ## hardware_tests/ - Hardware-Bring-up Sketches
 
+### hardware_tests/tof_master_link_test/README.md
+Dokumentation PCA9548A-Verdrahtung, Kanalzuordnung und Ablauf fuer TOF-ESP-NOW-LED-Test
+am Master.
+
+### hardware_tests/tof_mux_serial_test/tof_mux_serial_test.ino
+Lokaler MUX+VL53L0X-Test ohne Funk: Serial-Ausgabe aller 8 Distanzen und Praesenz bei
+<= 10 mm. Nutzt `tof_node`-Treiberdateien. I2C: SDA 8, SCL 9, MUX 0x70.
+
+### hardware_tests/tof_mux_serial_test/flash.ps1
+Flasht den TOF-Serial-Test per Arduino CLI.
+
+### hardware_tests/master_tof_presence_led_test/master_tof_presence_led_test.ino
+Master-ESP-NOW-Empfaenger: `TofMessage` Kanal 0..7 steuert Shift-Register Bits 0..7
+(IC1 Qa..Qh), LED an wenn Distanz <= 10 mm. Druckt STA-MAC fuer `tof_node/board_config.h`.
+
+### hardware_tests/master_tof_presence_led_test/flash.ps1
+Flasht den Master-TOF-LED-Test per Arduino CLI.
+
 ### hardware_tests/shift_register_daisy_led_test/shift_register_daisy_led_test.ino
 Standalone ESP32-S3 Sketch: zwei 74HC595 (Bit 11 / IC2 Qd uebersprungen, 0xF7FF) plus
 neun GPIO-LEDs (4,5,6, 42,41,40, 39,38,37). Shift-Bit N und GPIO-Index N schalten
