@@ -12,6 +12,10 @@ Diese Datei. Zentraler Index aller Projektdateien.
 ### .env
 Enthaelt sensible Umgebungsvariablen fuer lokale Skripte (aktuell `EI_API_KEY`).
 Wird vom Upload-Skript automatisch geladen, wenn kein `--api-key` angegeben wird.
+Nicht versionieren; Vorlage: `.env.example`.
+
+### .env.example
+Vorlage fuer lokale `.env` (nur Platzhalter, keine echten Keys).
 
 ### .gitignore
 Git-Ignore-Regeln fuer lokale Secrets, Python-Cache-Dateien und editor- oder
